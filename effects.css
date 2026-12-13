@@ -1,0 +1,103 @@
+/* Night sky + colorful animation + 3D tilt layer */
+@property --fx-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+
+/* sky (light theme: soft pastel, dark theme: night) */
+.fx-sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+body.dark{background:radial-gradient(140% 95% at 50% 118%,rgba(122,88,220,.40),rgba(72,52,160,.20) 30%,transparent 62%),linear-gradient(180deg,#030512,#070b22 40%,#0b1132 72%,#161246) fixed}
+body.dark{--ink:#f5f7ff;--muted:#b4b9d6;--line:rgba(255,255,255,.14)}
+
+.fx-stars i{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px rgba(190,215,255,.5);animation:fx-twinkle 4s ease-in-out infinite}
+body:not(.dark) .fx-stars i{background:#e2a93b;box-shadow:0 0 6px 1px rgba(226,169,59,.5)}
+@keyframes fx-twinkle{0%,100%{opacity:.1;transform:scale(.7)}50%{opacity:1;transform:scale(1.12)}}
+
+.fx-shoot{position:absolute;left:-240px;width:200px;height:2px;border-radius:9px;opacity:0;background:linear-gradient(90deg,transparent,#fff);filter:drop-shadow(0 0 6px #b9d7ff)}
+.fx-shoot:nth-of-type(1){top:6%;animation:fx-shoot 11s linear 1s infinite}
+.fx-shoot:nth-of-type(2){top:24%;animation:fx-shoot 15s linear 6s infinite}
+.fx-shoot:nth-of-type(3){top:2%;animation:fx-shoot 13s linear 10s infinite}
+@keyframes fx-shoot{0%{opacity:0;transform:translate3d(0,0,0) rotate(30deg)}1%{opacity:1}9%,100%{opacity:0;transform:translate3d(128vw,80vh,0) rotate(30deg)}}
+
+.fx-aurora{position:absolute;left:-6%;right:-6%;bottom:-8%;height:56vh;filter:blur(42px) saturate(1.3);opacity:.75}
+body:not(.dark) .fx-aurora{opacity:.45}
+.fx-aurora b{position:absolute;bottom:-14%;width:34%;height:100%;border-radius:50% 50% 0 0;transform-origin:50% 100%;background:linear-gradient(to top,var(--c),transparent 84%);animation:fx-sway 14s ease-in-out infinite alternate}
+.fx-aurora b:nth-child(1){left:-2%;--c:rgba(52,211,153,.82)}
+.fx-aurora b:nth-child(2){left:24%;--c:rgba(139,92,246,.75);animation-duration:17s;animation-direction:alternate-reverse}
+.fx-aurora b:nth-child(3){left:50%;--c:rgba(244,114,182,.70);animation-duration:15s}
+.fx-aurora b:nth-child(4){left:74%;--c:rgba(251,191,36,.60);animation-duration:19s;animation-direction:alternate-reverse}
+@keyframes fx-sway{from{transform:skewX(-11deg) scaleY(.86)}to{transform:skewX(9deg) scaleY(1.08)}}
+
+/* 3D tilt + light that follows the finger */
+.fx-tilt{--rx:0deg;--ry:0deg;--mx:50%;--my:0%;transform-style:preserve-3d;
+  transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:transform .15s ease-out,box-shadow .3s!important;
+  animation:fx-rise .8s cubic-bezier(.2,.9,.25,1) backwards!important}
+.fx-tilt:hover{transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px)}
+.fx-tilt:active{transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.97)}
+.fx-tilt::before{background:radial-gradient(280px circle at var(--mx) var(--my),rgba(255,255,255,.28),transparent 60%)!important;opacity:1!important}
+body.dark .fx-tilt::before{background:radial-gradient(280px circle at var(--mx) var(--my),rgba(255,255,255,.16),transparent 60%)!important}
+.hero.fx-tilt::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.hero .moon-art,.hero h1{translate:var(--px,0) var(--py,0)}
+@keyframes fx-rise{from{opacity:0;transform:perspective(800px) translateY(24px) rotateX(14deg) scale(.95)}}
+
+/* rotating rainbow border */
+.hero::after,.countdown-panel::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--fx-angle),transparent,#2dd4bf 55deg,#8b5cf6 120deg,#f472b6 190deg,#fbbf24 255deg,transparent 330deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:fx-spin 8s linear infinite}
+@keyframes fx-spin{to{--fx-angle:360deg}}
+
+/* flowing gradient text */
+body .hero h1,body .countdown,body .brand b{background:linear-gradient(90deg,#0f766e,#7c3aed,#db2777,#b45309,#0f766e);background-size:280% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:fx-shine 7s linear infinite}
+body .hero h1{background-image:linear-gradient(90deg,#fff,#c4b5fd,#5eead4,#f9a8d4,#fde68a,#fff);width:fit-content;line-height:1.45}
+body.dark .countdown,body.dark .brand b{background-image:linear-gradient(90deg,#fff,#c4b5fd,#5eead4,#f9a8d4,#fff)}
+@keyframes fx-shine{to{background-position:-280% 0}}
+
+/* each feature card gets its own colour */
+.feature-card{--c:#2dd4bf;border-bottom:3px solid var(--c)!important}
+.feature-card:nth-child(2){--c:#8b5cf6}.feature-card:nth-child(3){--c:#f472b6}
+.feature-card:nth-child(4){--c:#fbbf24}.feature-card:nth-child(5){--c:#38bdf8}.feature-card:nth-child(6){--c:#4ade80}
+.feature-card span{width:fit-content;filter:drop-shadow(0 6px 10px var(--c));animation:fx-float 3.5s ease-in-out infinite}
+@keyframes fx-float{50%{transform:translateY(-5px)}}
+
+/* flowing buttons and progress */
+.btn-success,.progress-bar{background:linear-gradient(110deg,#0f9f78,#7c3aed,#db2777,#d97706,#0f9f78)!important;background-size:300% 100%!important;animation:fx-flow 8s linear infinite}
+@keyframes fx-flow{to{background-position:-300% 0}}
+
+@media(prefers-reduced-motion:reduce){
+  .fx-shoot{display:none}
+  .fx-sky *,.fx-tilt,.fx-tilt *,.hero::after,.countdown-panel::after,.countdown,.brand b,.btn-success,.progress-bar{animation:none!important;transition:none!important}
+  .fx-tilt{transform:none!important}
+}
+
+/* dark theme readability */
+body.dark .countdown{color:transparent}
+body.dark .eyebrow,body.dark .progress-number,body.dark .live-dot{color:#76e4c0}
+
+/* ── click: ripple + sparkle ── */
+.fx-ripple{position:fixed;z-index:2000;overflow:hidden;pointer-events:none}
+.fx-ripple i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(94,234,212,.55),rgba(139,92,246,.35) 45%,rgba(244,114,182,.18) 70%,transparent);animation:fx-ripple .6s ease-out forwards}
+@keyframes fx-ripple{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:0}}
+.fx-spark{position:fixed;z-index:2001;width:7px;height:7px;margin:-3.5px;border-radius:50%;pointer-events:none}
+
+/* ── hover: only for mouse, so nothing stays stuck on touch screens ── */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .fx-tilt{transition:transform .15s ease-out,box-shadow .3s,scale .3s cubic-bezier(.34,1.56,.64,1)!important}
+  .feature-card:hover,.time-tile:hover{scale:1.04;box-shadow:0 16px 36px -10px var(--c,#2dd4bf),inset 0 1px 0 rgba(255,255,255,.3)!important}
+  .feature-card span{transition:scale .35s cubic-bezier(.34,1.56,.64,1),rotate .35s}
+  .feature-card:hover span{scale:1.3;rotate:-10deg}
+  .tile-icon{transition:scale .35s cubic-bezier(.34,1.56,.64,1)}
+  .time-tile:hover .tile-icon{scale:1.3}
+
+  .btn,.icon-btn{transition:translate .25s,box-shadow .25s,filter .25s,scale .25s!important}
+  .btn:hover,.icon-btn:hover{translate:0 -2px;filter:brightness(1.12);box-shadow:0 10px 24px -8px #8b5cf6}
+
+  .prayer-row,.tracker-item,[data-surah]{transition:translate .3s cubic-bezier(.34,1.56,.64,1),background-color .3s}
+  .prayer-row:hover,.tracker-item:hover,[data-surah]:hover{translate:6px 0;background-color:rgba(139,92,246,.12);border-radius:12px}
+
+  .bottom-nav i{display:inline-block;transition:translate .3s cubic-bezier(.34,1.56,.64,1),scale .3s}
+  .bottom-nav a:hover i,.bottom-nav button:hover i{translate:0 -4px;scale:1.25}
+  .brand-mark{transition:rotate .5s,scale .3s}
+  .brand:hover .brand-mark{rotate:360deg;scale:1.1}
+}
+body.dark .tasbih-count{color:#76e4c0}
